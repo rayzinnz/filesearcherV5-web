@@ -249,7 +249,10 @@ pub async fn download_file_handler(
     let base = state.base_dir.clone();
     let base = fs::canonicalize(&base)
         .await
-        .map_err(|e| io_error_to_response(e, "Base directory not found"))?;
+        .map_err(|e| {
+            error!("base canonicalize error: {}", e);
+            io_error_to_response(e, "Base directory not found")
+        })?;
 
     let rel = Path::new(&file_path.path);
 
@@ -275,7 +278,10 @@ pub async fn download_file_handler(
     let candidate = base.join(rel);
     let candidate = fs::canonicalize(&candidate)
         .await
-        .map_err(|e| io_error_to_response(e, "File not found"))?;
+        .map_err(|e| {
+            error!("candidate canonicalize error: {}", e);
+            io_error_to_response(e, "File not found")
+        })?;
 
     info!("Downloading file {}", candidate.to_string_lossy());
 
@@ -286,7 +292,10 @@ pub async fn download_file_handler(
 
     let metadata = fs::metadata(&candidate)
         .await
-        .map_err(|e| io_error_to_response(e, "File not found"))?;
+        .map_err(|e| {
+            error!("metadata error: {}", e);
+            io_error_to_response(e, "File not found")
+        })?;
 
     if !metadata.is_file() {
         error!("Downloading error: Not a file");
@@ -295,12 +304,18 @@ pub async fn download_file_handler(
 
     let mut file = File::open(&candidate)
         .await
-        .map_err(|e| io_error_to_response(e, "File not found"))?;
+        .map_err(|e| {
+            error!("file open error: {}", e);
+            io_error_to_response(e, "File not found")
+        })?;
 
     let mut plaintext = Vec::new();
     file.read_to_end(&mut plaintext)
         .await
-        .map_err(|e| io_error_to_response(e, "Failed to read file"))?;
+        .map_err(|e| {
+            error!("file read error: {}", e);
+            io_error_to_response(e, "Failed to read file")
+        })?;
 
     let compressed = zstd::encode_all(plaintext.as_slice(), 3)
         .map_err(|e| {
