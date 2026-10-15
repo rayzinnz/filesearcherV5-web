@@ -21,6 +21,7 @@ async fn main() -> anyhow::Result<()> {
     let app = router(state);
 
     let addr = format!("0.0.0.0:{}", config.port);
+    info!("addr: {}", addr);
     let listener = TcpListener::bind(&addr).await?;
     info!("Server running on http://127.0.0.1:{}", config.port);
     axum::serve(listener, app).await?;

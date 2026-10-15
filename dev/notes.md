@@ -1,3 +1,10 @@
+/home/ray/MEGA/Rays/Programming/rust/filesearcherV5-web/target/release/filesearcherV5-web
+
+cd /home/ray/MEGA/Rays/Programming/rust/filesearcherV5-web
+
+*to check what is using a port*
+sudo ss -tulpn | grep 34890
+
 ====
 
 # TODO
