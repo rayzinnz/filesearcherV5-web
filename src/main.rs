@@ -1,6 +1,6 @@
-use std::path::PathBuf;
+use std::{path::PathBuf};
 
-use filesearcherv5_web::{router, AppState, Config};
+use filesearcherv5_web::{AppState, Config, get_config, router};
 use log::*;
 use tokio::net::TcpListener;
 
@@ -10,9 +10,7 @@ async fn main() -> anyhow::Result<()> {
     
     info!("starting");
 
-    let config_path = "config.toml";
-    let config_str = std::fs::read_to_string(config_path)?;
-    let config: Config = toml::from_str(&config_str)?;
+    let config: Config = get_config()?;
 
     let state = AppState {
         base_dir: PathBuf::from(config.base_dir),
