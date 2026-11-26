@@ -1,16 +1,18 @@
 use std::{path::PathBuf};
 
-use filesearcherv5_web::{AppState, Config, get_config, router};
+use filesearcherv5_web::{AppState, Config, router};
+use helper_lib::{app_name, config::load_config_toml};
 use log::*;
 use tokio::net::TcpListener;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    helper_lib::setup_logger(LevelFilter::Debug, None, "", "html5ever");
+    helper_lib::setup_logger(LevelFilter::Debug, true, None, "", "html5ever");
     
     info!("starting");
 
-    let config: Config = get_config()?;
+    // let config: Config = get_config()?;
+    let config: Config = load_config_toml(app_name!()).expect("Error getting config.");
 
     let state = AppState {
         base_dir: PathBuf::from(config.base_dir),

@@ -4,7 +4,7 @@ use axum::{
     Router, body::{Body, Bytes, to_bytes}, extract::{FromRequestParts, State}, http::{Request, StatusCode, header}, response::{IntoResponse, Response}, routing::{delete, get, post},
 };
 use base64::{Engine, prelude::BASE64_URL_SAFE};
-use helper_lib::crypto::{self, cipher_256_from_key, decrypt, nonce_96_as_bytes};
+use helper_lib::{app_name, config::load_config_toml, crypto::{self, cipher_256_from_key, decrypt, nonce_96_as_bytes}};
 use log::*;
 use serde::Deserialize;
 use tokio::{fs::{self, File}, io::AsyncReadExt, process::Command, sync::mpsc};
@@ -112,17 +112,17 @@ fn io_error_to_response(e: std::io::Error, not_found_message: &str) -> (StatusCo
     }
 }
 
-pub fn get_config() -> anyhow::Result<Config> {
-    // let mut config_path = env::current_exe()?;
-    // config_path.pop();
-    // config_path.push("config.toml");
-    // println!("{}", config_path.to_string_lossy());
-    let config_path = "/home/ray/MEGA/Rays/Programming/rust/filesearcherV5-web/config.toml";
-    let config_str = std::fs::read_to_string(config_path)?;
-    let config: Config = toml::from_str(&config_str)?;
+// pub fn get_config() -> anyhow::Result<Config> {
+//     // let mut config_path = env::current_exe()?;
+//     // config_path.pop();
+//     // config_path.push("config.toml");
+//     // println!("{}", config_path.to_string_lossy());
+//     let config_path = "/home/ray/MEGA/Rays/Programming/rust/filesearcherV5-web/config.toml";
+//     let config_str = std::fs::read_to_string(config_path)?;
+//     let config: Config = toml::from_str(&config_str)?;
     
-    Ok(config)
-}
+//     Ok(config)
+// }
 
 pub async fn root_handler(State(_state): State<AppState>) -> &'static str {
     "filesearcherV5-web active"
@@ -475,7 +475,14 @@ pub async fn delete_file_handler(
 pub async fn get_file_db_handler() -> Result<Response, (StatusCode, String)> {
     info!("start get_file_db_handler");
 
-    let config: Config = get_config().map_err(|e| {
+    // let config: Config = get_config().map_err(|e| {
+    //     (
+    //         StatusCode::INTERNAL_SERVER_ERROR,
+    //         format!("Failed to parse config file: {e}"),
+    //     )
+    // })?;
+
+    let config: Config = load_config_toml(app_name!()).map_err(|e| {
         (
             StatusCode::INTERNAL_SERVER_ERROR,
             format!("Failed to parse config file: {e}"),
