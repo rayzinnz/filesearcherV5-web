@@ -13,6 +13,7 @@ async fn main() -> anyhow::Result<()> {
 
     // let config: Config = get_config()?;
     let config: Config = load_config_toml(app_name!()).expect("Error getting config.");
+    println!("config: {:?}", config);
 
     let state = AppState {
         base_dir: PathBuf::from(config.base_dir),

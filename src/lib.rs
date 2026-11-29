@@ -12,7 +12,7 @@ use tokio_util::io::ReaderStream;
 
 const KEY:&str = "x38oY3S*0'Z(@'az@-kRia&0W&G+D2Y_";
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Debug)]
 pub struct Config {
     pub base_dir: String,
     pub port: u16,
