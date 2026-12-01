@@ -17,6 +17,7 @@ pub struct Config {
     pub base_dir: String,
     pub port: u16,
     pub file_db_path: String,
+    pub file_searcher_daemon: String,
 }
 
 #[derive(Clone)]
@@ -535,35 +536,37 @@ pub async fn get_file_db_handler() -> Result<Response, (StatusCode, String)> {
         })
 }
 
-async fn refresh_file_db_handler() -> Response {
+async fn refresh_file_db_handler() -> Result<Response, (StatusCode, String)> {
     info!("start refresh_file_db_handler");
 
-    const FILE_SEARCHER_DAEMON: &str =
-        "/home/ray/MEGA/Rays/Programming/rust/filesearcher-deamon-v5/target/release/file_searcher_deamon_v5";
+    let config: Config = load_config_toml(app_name!()).map_err(|e| {
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            format!("Failed to parse config file: {e}"),
+        )
+    })?;
 
-    let mut child = match Command::new(FILE_SEARCHER_DAEMON)
+    let mut child = match Command::new(config.file_searcher_daemon)
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
     {
         Ok(child) => child,
         Err(e) => {
-            return (
+            return Err((
                 StatusCode::INTERNAL_SERVER_ERROR,
                 format!("failed to spawn file_searcher_deamon_v5: {e}"),
-            )
-            .into_response();
+            ));
         }
     };
 
     let stdout = match child.stdout.take() {
         Some(stdout) => stdout,
         None => {
-            return (
+            return Err((
                 StatusCode::INTERNAL_SERVER_ERROR,
-                "failed to capture stdout from file_searcher_deamon_v5",
-            )
-            .into_response();
+                format!("failed to capture stdout from file_searcher_deamon_v5"),
+            ))
         }
     };
 
@@ -601,12 +604,12 @@ async fn refresh_file_db_handler() -> Response {
 
     info!("end refresh_file_db_handler");
 
-    Response::builder()
+    Ok(Response::builder()
         .status(StatusCode::OK)
         .header("content-type", "text/plain; charset=utf-8")
         .header("connection", "close")
         .body(Body::from_stream(stream))
-        .unwrap()
+        .unwrap())
 }
 
 pub fn router(state: AppState) -> Router {
